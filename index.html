@@ -1,0 +1,1107 @@
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Detektif Pemilah Sampah</title>
+
+  <style>
+    /* =========================================================
+       DETEKTIF PEMILAH SAMPAH
+       Arcade Retro Ceria - Light Mode
+       ========================================================= */
+
+    :root {
+      --bg: #fff8df;
+      --paper: #fffdf4;
+      --ink: #242424;
+      --yellow: #ffd93d;
+      --orange: #ff8c42;
+      --green: #48c774;
+      --blue: #4d96ff;
+      --red: #ff5c5c;
+      --purple: #9b5de5;
+      --shadow: 6px 6px 0 var(--ink);
+      --border: 4px solid var(--ink);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Trebuchet MS", "Arial Black", Arial, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 10%, #fff 0 7px, transparent 8px),
+        radial-gradient(circle at 80% 20%, #fff 0 5px, transparent 6px),
+        radial-gradient(circle at 30% 80%, #fff 0 6px, transparent 7px),
+        var(--bg);
+      background-size: 90px 90px;
+      overflow-x: hidden;
+    }
+
+    button,
+    .waste-card,
+    .bin {
+      font-family: inherit;
+    }
+
+    .game-shell {
+      width: min(1200px, 94%);
+      margin: 24px auto 40px;
+    }
+
+    /* ================= HEADER ================= */
+
+    header {
+      background: var(--yellow);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      border-radius: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    header::before,
+    header::after {
+      content: "";
+      position: absolute;
+      width: 55px;
+      height: 55px;
+      border: 4px solid var(--ink);
+      border-radius: 50%;
+      background: var(--orange);
+    }
+
+    header::before {
+      right: 28px;
+      top: -24px;
+    }
+
+    header::after {
+      left: 25px;
+      bottom: -35px;
+      background: var(--blue);
+    }
+
+    .title-area {
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      background: var(--ink);
+      color: #fff;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 6vw, 4rem);
+      line-height: 0.95;
+      text-transform: uppercase;
+      text-shadow: 4px 4px 0 #fff;
+    }
+
+    .subtitle {
+      margin: 12px auto 0;
+      max-width: 680px;
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    /* ================= HUD ================= */
+
+    .hud {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .hud-box {
+      background: var(--paper);
+      border: var(--border);
+      box-shadow: 4px 4px 0 var(--ink);
+      border-radius: 14px;
+      padding: 12px 16px;
+      text-align: center;
+    }
+
+    .hud-label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      opacity: 0.75;
+    }
+
+    .hud-value {
+      display: block;
+      font-size: 1.7rem;
+      font-weight: 900;
+      margin-top: 2px;
+    }
+
+    #scoreValue {
+      color: var(--purple);
+    }
+
+    #targetValue {
+      color: var(--green);
+    }
+
+    #movesValue {
+      color: var(--orange);
+    }
+
+    /* ================= MAIN GAME ================= */
+
+    .game-board {
+      margin-top: 28px;
+      background: var(--paper);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 18px;
+      padding: 22px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-size: 1.35rem;
+      text-transform: uppercase;
+    }
+
+    .instruction {
+      background: #e9f7ff;
+      border: 3px solid var(--ink);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+
+    /* ================= WASTE CARDS ================= */
+
+    .waste-area {
+      min-height: 210px;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .waste-card {
+      min-height: 175px;
+      border: 4px solid var(--ink);
+      border-radius: 15px;
+      background: #fff;
+      box-shadow: 4px 4px 0 var(--ink);
+      cursor: grab;
+      padding: 12px 8px;
+      text-align: center;
+      user-select: none;
+      touch-action: none;
+      transition:
+        transform 0.15s ease,
+        box-shadow 0.15s ease,
+        opacity 0.2s ease;
+      position: relative;
+    }
+
+    .waste-card:hover {
+      transform: translateY(-5px) rotate(-1deg);
+      box-shadow: 6px 8px 0 var(--ink);
+    }
+
+    .waste-card:active {
+      cursor: grabbing;
+      transform: scale(0.97);
+    }
+
+    .waste-card.dragging {
+      opacity: 0.45;
+      transform: rotate(4deg) scale(1.04);
+    }
+
+    .waste-card.correct {
+      animation: correctPop 0.5s ease forwards;
+      pointer-events: none;
+    }
+
+    .waste-card.wrong {
+      animation: shake 0.4s ease;
+    }
+
+    .waste-icon {
+      font-size: 3.2rem;
+      line-height: 1;
+      margin: 12px 0;
+      filter: drop-shadow(2px 2px 0 #ddd);
+    }
+
+    .waste-name {
+      font-size: 0.95rem;
+      font-weight: 900;
+      margin-bottom: 5px;
+    }
+
+    .waste-hint {
+      font-size: 0.7rem;
+      font-weight: 700;
+      opacity: 0.65;
+    }
+
+    /* ================= BINS ================= */
+
+    .bins-area {
+      margin-top: 30px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .bin {
+      border: 5px solid var(--ink);
+      border-radius: 18px;
+      min-height: 230px;
+      padding: 18px;
+      text-align: center;
+      position: relative;
+      cursor: default;
+      transition:
+        transform 0.15s ease,
+        box-shadow 0.15s ease,
+        background 0.15s ease;
+      box-shadow: 5px 5px 0 var(--ink);
+    }
+
+    .bin-organik {
+      background: #c9f7d5;
+    }
+
+    .bin-anorganik {
+      background: #cde4ff;
+    }
+
+    .bin-b3 {
+      background: #ffd1d1;
+    }
+
+    .bin.drag-over {
+      transform: translateY(-8px) scale(1.025);
+      box-shadow: 7px 10px 0 var(--ink);
+      background: #fff !important;
+      animation: pulseBin 0.65s infinite alternate;
+    }
+
+    .bin-icon {
+      font-size: 4.2rem;
+      margin: 8px 0;
+      line-height: 1;
+    }
+
+    .bin h3 {
+      margin: 3px 0;
+      font-size: 1.35rem;
+      text-transform: uppercase;
+    }
+
+    .bin p {
+      margin: 6px auto;
+      font-size: 0.78rem;
+      font-weight: 800;
+      max-width: 230px;
+    }
+
+    .bin-items {
+      min-height: 42px;
+      margin-top: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .mini-item {
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      background: #fff;
+      padding: 3px 7px;
+      font-size: 0.72rem;
+      font-weight: 900;
+    }
+
+    /* ================= BUTTON ================= */
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      margin-top: 25px;
+    }
+
+    #resetBtn {
+      border: 4px solid var(--ink);
+      background: var(--orange);
+      color: var(--ink);
+      box-shadow: 5px 5px 0 var(--ink);
+      border-radius: 12px;
+      padding: 12px 22px;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: 0.12s ease;
+    }
+
+    #resetBtn:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 7px 7px 0 var(--ink);
+    }
+
+    #resetBtn:active {
+      transform: translate(3px, 3px);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    /* ================= FEEDBACK ================= */
+
+    .feedback {
+      margin-top: 22px;
+      border: 4px solid var(--ink);
+      border-radius: 14px;
+      padding: 15px 18px;
+      background: var(--yellow);
+      box-shadow: 4px 4px 0 var(--ink);
+      font-size: 1rem;
+      font-weight: 900;
+      text-align: center;
+      min-height: 58px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: 0.2s ease;
+    }
+
+    .feedback.success {
+      background: var(--green);
+      color: #073b18;
+    }
+
+    .feedback.error {
+      background: var(--red);
+      color: #4d0909;
+    }
+
+    .feedback.info {
+      background: var(--blue);
+      color: #062b5e;
+    }
+
+    .feedback.complete {
+      background: var(--purple);
+      color: #fff;
+      animation: celebrate 0.7s ease infinite alternate;
+    }
+
+    /* ================= RESPONSIVE ================= */
+
+    @media (max-width: 900px) {
+      .waste-area {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width: 650px) {
+      .game-shell {
+        width: 92%;
+        margin-top: 15px;
+      }
+
+      .hud {
+        grid-template-columns: 1fr;
+      }
+
+      .waste-area {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .bins-area {
+        grid-template-columns: 1fr;
+      }
+
+      .waste-card {
+        min-height: 160px;
+      }
+
+      .bin {
+        min-height: 190px;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .waste-area {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .waste-icon {
+        font-size: 2.6rem;
+      }
+
+      .waste-name {
+        font-size: 0.82rem;
+      }
+    }
+
+    /* ================= ANIMATIONS ================= */
+
+    @keyframes correctPop {
+      0% {
+        transform: scale(1);
+        opacity: 1;
+      }
+
+      50% {
+        transform: scale(1.15) rotate(-5deg);
+        opacity: 1;
+      }
+
+      100% {
+        transform: scale(0);
+        opacity: 0;
+      }
+    }
+
+    @keyframes shake {
+      0%, 100% {
+        transform: translateX(0);
+      }
+
+      20% {
+        transform: translateX(-8px) rotate(-2deg);
+      }
+
+      40% {
+        transform: translateX(8px) rotate(2deg);
+      }
+
+      60% {
+        transform: translateX(-6px) rotate(-1deg);
+      }
+
+      80% {
+        transform: translateX(6px) rotate(1deg);
+      }
+    }
+
+    @keyframes pulseBin {
+      from {
+        outline: 0 solid rgba(255, 255, 255, 0);
+      }
+
+      to {
+        outline: 8px solid rgba(255, 255, 255, 0.7);
+      }
+    }
+
+    @keyframes celebrate {
+      from {
+        transform: rotate(-1deg) scale(1);
+      }
+
+      to {
+        transform: rotate(1deg) scale(1.02);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="game-shell">
+
+    <!-- ================= HEADER ================= -->
+    <header>
+      <div class="title-area">
+        <div class="eyebrow">🕵️ MISI DETEKTIF LINGKUNGAN</div>
+        <h1>Detektif Pemilah Sampah</h1>
+        <p class="subtitle">
+          Temukan jenis sampahnya, lalu seret ke tempat sampah yang tepat!
+          Jadilah detektif lingkungan terbaik!
+        </p>
+      </div>
+    </header>
+
+    <!-- ================= HUD ================= -->
+    <section class="hud" aria-label="Papan skor">
+      <div class="hud-box">
+        <span class="hud-label">⭐ Skor</span>
+        <span class="hud-value" id="scoreValue">0</span>
+      </div>
+
+      <div class="hud-box">
+        <span class="hud-label">🎯 Target</span>
+        <span class="hud-value" id="targetValue">0/6</span>
+      </div>
+
+      <div class="hud-box">
+        <span class="hud-label">🔎 Percobaan</span>
+        <span class="hud-value" id="movesValue">0</span>
+      </div>
+    </section>
+
+    <!-- ================= GAME BOARD ================= -->
+    <main class="game-board">
+
+      <div class="section-title">
+        <h2>🗑️ Temukan Sampahnya!</h2>
+        <div class="instruction">
+          👆 Seret setiap benda ke tong yang benar
+        </div>
+      </div>
+
+      <!-- Sampah akan dibuat acak oleh JavaScript -->
+      <section
+        class="waste-area"
+        id="wasteArea"
+        aria-label="Daftar sampah"
+      ></section>
+
+      <!-- ================= BINS ================= -->
+      <section class="bins-area" aria-label="Tempat pemilahan sampah">
+
+        <div
+          class="bin bin-organik"
+          data-category="organik"
+          tabindex="0"
+          aria-label="Tempat sampah organik"
+        >
+          <div class="bin-icon">🍃</div>
+          <h3>Organik</h3>
+          <p>Sisa makanan dan bahan alami yang mudah membusuk.</p>
+          <div class="bin-items" id="items-organik"></div>
+        </div>
+
+        <div
+          class="bin bin-anorganik"
+          data-category="anorganik"
+          tabindex="0"
+          aria-label="Tempat sampah anorganik"
+        >
+          <div class="bin-icon">♻️</div>
+          <h3>Anorganik</h3>
+          <p>Plastik, kaca, kaleng, dan bahan yang sulit terurai.</p>
+          <div class="bin-items" id="items-anorganik"></div>
+        </div>
+
+        <div
+          class="bin bin-b3"
+          data-category="b3"
+          tabindex="0"
+          aria-label="Tempat sampah B3"
+        >
+          <div class="bin-icon">☣️</div>
+          <h3>B3</h3>
+          <p>Bahan berbahaya dan beracun yang perlu penanganan khusus.</p>
+          <div class="bin-items" id="items-b3"></div>
+        </div>
+
+      </section>
+
+      <!-- ================= FEEDBACK ================= -->
+      <div
+        class="feedback info"
+        id="feedback"
+        role="status"
+        aria-live="polite"
+      >
+        🕵️ Misi dimulai! Pilah 6 sampah dengan tepat.
+      </div>
+
+      <!-- ================= RESET ================= -->
+      <div class="controls">
+        <button id="resetBtn" type="button">
+          🔄 Reset Stage
+        </button>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    /* =========================================================
+       DETEKTIF PEMILAH SAMPAH
+       GAME LOGIC
+       ========================================================= */
+
+    const allWaste = [
+      {
+        name: "Kulit Pisang",
+        icon: "🍌",
+        category: "organik",
+        hint: "Sisa buah"
+      },
+      {
+        name: "Sisa Nasi",
+        icon: "🍚",
+        category: "organik",
+        hint: "Sisa makanan"
+      },
+      {
+        name: "Daun Kering",
+        icon: "🍂",
+        category: "organik",
+        hint: "Bahan alami"
+      },
+      {
+        name: "Botol Plastik",
+        icon: "🧴",
+        category: "anorganik",
+        hint: "Kemasan plastik"
+      },
+      {
+        name: "Kaleng Minuman",
+        icon: "🥫",
+        category: "anorganik",
+        hint: "Kemasan logam"
+      },
+      {
+        name: "Kardus",
+        icon: "📦",
+        category: "anorganik",
+        hint: "Bahan kemasan"
+      },
+      {
+        name: "Botol Kaca",
+        icon: "🍾",
+        category: "anorganik",
+        hint: "Kemasan kaca"
+      },
+      {
+        name: "Baterai Bekas",
+        icon: "🔋",
+        category: "b3",
+        hint: "Mengandung bahan berbahaya"
+      },
+      {
+        name: "Lampu Neon",
+        icon: "💡",
+        category: "b3",
+        hint: "Limbah elektronik"
+      },
+      {
+        name: "Obat Kedaluwarsa",
+        icon: "💊",
+        category: "b3",
+        hint: "Perlu penanganan khusus"
+      },
+      {
+        name: "Cat Bekas",
+        icon: "🎨",
+        category: "b3",
+        hint: "Mengandung bahan kimia"
+      }
+    ];
+
+    const TARGET = 6;
+
+    let currentWaste = [];
+    let score = 0;
+    let sortedCount = 0;
+    let moves = 0;
+
+    const wasteArea = document.getElementById("wasteArea");
+    const scoreValue = document.getElementById("scoreValue");
+    const targetValue = document.getElementById("targetValue");
+    const movesValue = document.getElementById("movesValue");
+    const feedback = document.getElementById("feedback");
+    const resetBtn = document.getElementById("resetBtn");
+
+    const bins = document.querySelectorAll(".bin");
+
+    /* =========================================================
+       UTILITIES
+       ========================================================= */
+
+    function shuffle(array) {
+      const copy = [...array];
+
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+
+      return copy;
+    }
+
+    function updateHUD() {
+      scoreValue.textContent = score;
+      targetValue.textContent = `${sortedCount}/${TARGET}`;
+      movesValue.textContent = moves;
+    }
+
+    function showFeedback(message, type = "info") {
+      feedback.textContent = message;
+
+      feedback.className = "feedback";
+      feedback.classList.add(type);
+    }
+
+    /* =========================================================
+       MEMILIH 6 SAMPAH ACAK
+       ========================================================= */
+
+    function createRandomStage() {
+      /*
+        Agar tiga kategori selalu muncul dalam stage,
+        kita pilih minimal 1 dari setiap kategori terlebih dahulu.
+      */
+
+      const organik = shuffle(
+        allWaste.filter(item => item.category === "organik")
+      )[0];
+
+      const anorganik = shuffle(
+        allWaste.filter(item => item.category === "anorganik")
+      )[0];
+
+      const b3 = shuffle(
+        allWaste.filter(item => item.category === "b3")
+      )[0];
+
+      const guaranteed = [organik, anorganik, b3];
+
+      const remaining = allWaste.filter(
+        item => !guaranteed.includes(item)
+      );
+
+      const randomRemaining = shuffle(remaining).slice(0, TARGET - 3);
+
+      currentWaste = shuffle([
+        ...guaranteed,
+        ...randomRemaining
+      ]);
+    }
+
+    /* =========================================================
+       RENDER SAMPAH
+       ========================================================= */
+
+    function renderWaste() {
+      wasteArea.innerHTML = "";
+
+      currentWaste.forEach((item, index) => {
+        const card = document.createElement("div");
+
+        card.className = "waste-card";
+        card.draggable = true;
+
+        card.dataset.category = item.category;
+        card.dataset.index = index;
+
+        card.innerHTML = `
+          <div class="waste-icon">${item.icon}</div>
+          <div class="waste-name">${item.name}</div>
+          <div class="waste-hint">${item.hint}</div>
+        `;
+
+        addDragEvents(card);
+
+        wasteArea.appendChild(card);
+      });
+    }
+
+    /* =========================================================
+       DRAG EVENTS
+       ========================================================= */
+
+    function addDragEvents(card) {
+
+      card.addEventListener("dragstart", event => {
+        card.classList.add("dragging");
+
+        event.dataTransfer.setData(
+          "text/plain",
+          card.dataset.category
+        );
+
+        event.dataTransfer.effectAllowed = "move";
+      });
+
+      card.addEventListener("dragend", () => {
+        card.classList.remove("dragging");
+
+        bins.forEach(bin => {
+          bin.classList.remove("drag-over");
+        });
+      });
+    }
+
+    /* =========================================================
+       DROP ZONE
+       ========================================================= */
+
+    bins.forEach(bin => {
+
+      bin.addEventListener("dragover", event => {
+        event.preventDefault();
+
+        event.dataTransfer.dropEffect = "move";
+
+        bin.classList.add("drag-over");
+      });
+
+      bin.addEventListener("dragleave", event => {
+        /*
+          Hindari menghilangkan efek ketika pointer
+          berpindah ke elemen anak di dalam bin.
+        */
+        if (!bin.contains(event.relatedTarget)) {
+          bin.classList.remove("drag-over");
+        }
+      });
+
+      bin.addEventListener("drop", event => {
+        event.preventDefault();
+
+        bin.classList.remove("drag-over");
+
+        const droppedCategory =
+          event.dataTransfer.getData("text/plain");
+
+        const draggedCard =
+          document.querySelector(".waste-card.dragging");
+
+        if (!draggedCard) return;
+
+        checkAnswer(
+          draggedCard,
+          droppedCategory,
+          bin.dataset.category
+        );
+      });
+    });
+
+    /* =========================================================
+       PENILAIAN
+       ========================================================= */
+
+    function checkAnswer(card, wasteCategory, binCategory) {
+      moves++;
+
+      if (wasteCategory === binCategory) {
+
+        /* Jawaban benar: +100 */
+        score += 100;
+        sortedCount++;
+
+        card.classList.remove("dragging");
+        card.classList.add("correct");
+
+        const itemName =
+          card.querySelector(".waste-name").textContent;
+
+        addMiniItem(binCategory, itemName);
+
+        showFeedback(
+          `🎉 Benar! ${itemName} masuk ke tempat yang tepat. +100 poin!`,
+          "success"
+        );
+
+        /*
+          Setelah animasi selesai, kartu dihapus.
+        */
+        setTimeout(() => {
+          card.remove();
+
+          if (sortedCount === TARGET) {
+            finishGame();
+          }
+        }, 450);
+
+      } else {
+
+        /* Jawaban salah: -20 */
+        score -= 20;
+
+        card.classList.add("wrong");
+
+        showFeedback(
+          "❌ Ups! Itu bukan tempatnya. Coba periksa lagi petunjuk sampahnya! -20 poin.",
+          "error"
+        );
+
+        setTimeout(() => {
+          card.classList.remove("wrong");
+        }, 450);
+      }
+
+      updateHUD();
+    }
+
+    /* =========================================================
+       MINI ITEM DI DALAM TONG
+       ========================================================= */
+
+    function addMiniItem(category, name) {
+      const container =
+        document.getElementById(`items-${category}`);
+
+      const miniItem = document.createElement("span");
+
+      miniItem.className = "mini-item";
+      miniItem.textContent = name;
+
+      container.appendChild(miniItem);
+    }
+
+    /* =========================================================
+       GAME SELESAI
+       ========================================================= */
+
+    function finishGame() {
+      feedback.className = "feedback complete";
+
+      feedback.innerHTML = `
+        🏆 MISI BERHASIL! Semua 6 sampah sudah dipilah!
+        <br>
+        ⭐ Skor akhir: ${score}
+      `;
+
+      /*
+        Sedikit efek konfeti sederhana menggunakan emoji.
+      */
+      createConfetti();
+    }
+
+    function createConfetti() {
+      const symbols = ["🎉", "⭐", "♻️", "🌱", "✨"];
+
+      for (let i = 0; i < 18; i++) {
+        const confetti = document.createElement("div");
+
+        confetti.textContent =
+          symbols[Math.floor(Math.random() * symbols.length)];
+
+        confetti.style.position = "fixed";
+        confetti.style.left =
+          Math.random() * 100 + "vw";
+        confetti.style.top = "-30px";
+        confetti.style.fontSize =
+          (18 + Math.random() * 20) + "px";
+        confetti.style.zIndex = "9999";
+        confetti.style.pointerEvents = "none";
+
+        document.body.appendChild(confetti);
+
+        const duration =
+          1200 + Math.random() * 1800;
+
+        const horizontalMovement =
+          (Math.random() - 0.5) * 180;
+
+        confetti.animate(
+          [
+            {
+              transform: "translate(0, 0) rotate(0deg)",
+              opacity: 1
+            },
+            {
+              transform:
+                `translate(${horizontalMovement}px, 110vh) rotate(720deg)`,
+              opacity: 0
+            }
+          ],
+          {
+            duration,
+            easing: "ease-in",
+            fill: "forwards"
+          }
+        );
+
+        setTimeout(() => {
+          confetti.remove();
+        }, duration);
+      }
+    }
+
+    /* =========================================================
+       RESET STAGE
+       ========================================================= */
+
+    function resetGame() {
+      score = 0;
+      sortedCount = 0;
+      moves = 0;
+
+      document.getElementById("items-organik").innerHTML = "";
+      document.getElementById("items-anorganik").innerHTML = "";
+      document.getElementById("items-b3").innerHTML = "";
+
+      createRandomStage();
+      renderWaste();
+      updateHUD();
+
+      showFeedback(
+        "🕵️ Stage baru dimulai! Ayo pilah 6 sampah dengan tepat!",
+        "info"
+      );
+    }
+
+    resetBtn.addEventListener("click", resetGame);
+
+    /* =========================================================
+       KEYBOARD SUPPORT
+       ========================================================= */
+
+    /*
+      Untuk aksesibilitas, pemain juga dapat memilih tong
+      dengan keyboard ketika fokus berada pada tong.
+    */
+
+    bins.forEach(bin => {
+      bin.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+
+          showFeedback(
+            `💡 Seret sampah ke tong ${bin.querySelector("h3").textContent}.`,
+            "info"
+          );
+        }
+      });
+    });
+
+    /* =========================================================
+       START GAME
+       ========================================================= */
+
+    resetGame();
+  </script>
+
+</body>
+</html>
+```
